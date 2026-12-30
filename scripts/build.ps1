@@ -16,6 +16,8 @@ $expected='83D74F5DDEDE7AA8A842E4025318F5428E06DB969593A9210B92C80B17C09C1D'
 $db=Join-Path $root $dbName
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $previous=$env:NETMETER_RELEASE_DB
+# Per-build key, used only to bind the file list to this build, not to authenticate the publisher.
+$signer=[System.Security.Cryptography.RSACng]::new(2048)
 try {
     if(!(Test-Path -LiteralPath $db)){
         $db=Join-Path $out $dbName
@@ -42,15 +44,25 @@ try {
     Invoke-DotNetChecked restore NetMeter.slnx -r win-x64 --locked-mode
     Invoke-DotNetChecked build NetMeter.slnx -c Release --no-restore
     Invoke-DotNetChecked test Tests/Tests.csproj -c Release --no-build --no-restore
-    Invoke-DotNetChecked publish NetMeter/NetMeter.csproj -c Release -r win-x64 --self-contained true --no-restore -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o $stage
+    $publicKey=[BitConverter]::ToString($signer.ExportParameters($false).Modulus).Replace("-","")
+    Invoke-DotNetChecked publish "-p:StartupPublicKey=$publicKey" NetMeter/NetMeter.csproj -c Release -r win-x64 --self-contained true --no-restore -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o $stage
     $frameworks=(Get-Content (Join-Path $stage "NetMeter.runtimeconfig.json") -Raw | ConvertFrom-Json).runtimeOptions.includedFrameworks
     if($frameworks.Count -ne 2 -or ($frameworks | Where-Object { [version]$_.version -lt [version]"10.0.16" })){throw "Unpatched runtime"}
     Copy-Item -LiteralPath 'licenses' -Destination $stage -Recurse
     Copy-Item -LiteralPath 'USER-GUIDE.txt',$db -Destination $stage
+    $files=[ordered]@{}
+    foreach($file in Get-ChildItem -LiteralPath $stage -File -Recurse){
+        $name=$file.FullName.Substring($stage.Length+1).Replace("\","/")
+        $files[$name]=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+    }
+    $manifest=[Text.Encoding]::UTF8.GetBytes(($files | ConvertTo-Json -Compress))
+    $signature=$signer.SignData($manifest,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)
+    [IO.File]::WriteAllBytes((Join-Path $stage "startup-files.json"),$manifest)
+    [IO.File]::WriteAllBytes((Join-Path $stage "startup-files.sig"),$signature)
     [IO.Compression.ZipFile]::CreateFromDirectory($stage,$tmp,[IO.Compression.CompressionLevel]::Optimal,$false)
     $archive=[IO.Compression.ZipFile]::OpenRead($tmp)
     try{
-        foreach($file in 'NetMeter.exe','coreclr.dll','PresentationFramework.dll','NetMeter.dll','SharpPcap.dll','USER-GUIDE.txt','licenses/Components.txt','licenses/DB-IP.txt',$dbName){
+        foreach($file in 'NetMeter.exe','coreclr.dll','PresentationFramework.dll','NetMeter.dll','SharpPcap.dll','USER-GUIDE.txt','licenses/Components.txt','licenses/DB-IP.txt','startup-files.json','startup-files.sig',$dbName){
             if(!$archive.GetEntry($file) -and !$archive.GetEntry($file.Replace('/','\'))){throw "Missing $file"}
         }
         foreach($entry in $archive.Entries){
@@ -67,6 +79,7 @@ try {
     "$hash  $(Split-Path $zip -Leaf)" | Set-Content "$zip.sha256" -Encoding ASCII
     Write-Host "$zip $hash"
 }finally{
+    $signer.Dispose()
     $env:NETMETER_RELEASE_DB=$previous
     if((Test-Path -LiteralPath $stage) -and ((Resolve-Path -LiteralPath $stage).Path -eq $stage) -and ((Split-Path $stage -Parent) -eq $out)){
         Remove-Item -LiteralPath $stage -Recurse -Force

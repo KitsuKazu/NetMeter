@@ -2,8 +2,8 @@
 
 Getting started
 
-Extract the entire ZIP into a permanent folder such as
-%LOCALAPPDATA%\Programs\NetMeter. Use a folder only you and administrators can modify. The .NET runtime is included.
+Extract the entire ZIP into a trusted folder of your choice, for example
+%LOCALAPPDATA%\Programs\NetMeter. The .NET runtime is included.
 
 Install Npcap from https://npcap.com/#download to measure traffic.
 Review the Npcap license before installing. Driver installation requires
@@ -57,7 +57,16 @@ Diagnostics at the bottom of Settings show capture status and dropped
 packets for the current session. An unavailable figure means the driver
 did not report it. Switching networks can temporarily interrupt capture.
 
-The monthly cap and startup at sign-in are off by default. Enter your
+The monthly cap and startup at sign-in are off by default.
+To enable startup, select Start when I sign in to Windows and save.
+NetMeter verifies the package and creates a private copy under
+%LOCALAPPDATA%\NetMeter\Startup. You can move the original folder.
+To upgrade, exit the app, run the new release, and save Settings with
+startup enabled. Turning startup off removes the sign-in entry. After
+disabling startup and exiting, you may remove the Startup subfolder
+without losing your usage history.
+
+ Enter your
 allowance in decimal GB and choose notification thresholds. Clear the
 field to disable the cap. Save your changes. Each threshold triggers
 at most once per calendar month. Windows Do Not Disturb can hide alerts.

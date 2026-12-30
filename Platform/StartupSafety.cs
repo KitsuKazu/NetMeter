@@ -32,14 +32,14 @@ public static class StartupSafety
                 .Cast<FileSystemAccessRule>().Any(AllowsSharedWrite);
     }
 
-    public static bool CanEnable(string folder)
+    public static bool CanEnable(string folder, bool checkFiles = true)
     {
         try
         {
             var dir = new DirectoryInfo(folder);
             if (dir.FullName.StartsWith(@"\\", StringComparison.Ordinal) ||
                 new DriveInfo(dir.Root.FullName).DriveType != DriveType.Fixed || !Check(dir)) return false;
-            return dir.EnumerateFiles().Where(f => f.Extension.ToLowerInvariant() is ".exe" or ".dll" or ".json")
+            return !checkFiles || dir.EnumerateFiles().Where(f => f.Extension.ToLowerInvariant() is ".exe" or ".dll" or ".json")
                 .All(Check);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or

@@ -9,4 +9,7 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
-<ItemGroup><ProjectReference Include="../Platform/Platform.csproj"/></ItemGroup></Project>
+<ItemGroup><ProjectReference Include="../Platform/Platform.csproj"/></ItemGroup>  <ItemGroup Condition="'$(StartupPublicKey)' != ''">
+    <AssemblyMetadata Include="StartupPublicKey" Value="$(StartupPublicKey)" />
+  </ItemGroup>
+</Project>

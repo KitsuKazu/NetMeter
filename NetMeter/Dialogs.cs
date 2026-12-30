@@ -1,5 +1,5 @@
 ﻿using System.Windows.Media;
-using System.Windows.Threading;
+using System.Reflection;
 namespace NetMeter;
 public static class Dialogs
 {
@@ -37,18 +37,22 @@ public static class Dialogs
         var alerts=new WrapPanel();panel.Children.Add(alerts);
         var checks=new[]{50,80,90,100}.ToDictionary(n=>n,n=>Check(alerts,n+"%",opt.Alerts?.Contains(n)==true));
         Label(panel,T("Интерфейс захвата","Network adapter"),true);
-        var card=new ComboBox{Padding=new(5),ItemsSource=new[]{new Adapter("","Автоматически · физические подключения",false,false,false)}.Concat(s.Capture.Options),
+        var card=new ComboBox{Padding=new(5),ItemsSource=new[]{new Adapter("",T("Автоматически · физические подключения","Automatic · physical adapters"),false,false,false)}.Concat(s.Capture.Options),
             DisplayMemberPath="Name",SelectedValuePath="Id",SelectedValue=opt.Adapter,IsEnabled=!s.Demo};
         panel.Children.Add(card);
         if(card.SelectedIndex<0)card.SelectedIndex=0;
         var glass=Check(panel,T("Прозрачный фон","Translucent background"),opt.Glass);
         using var runKey = s.Demo ? null : Registry.CurrentUser.OpenSubKey(Run);
         bool auto=runKey?.GetValue("NetMeter")!=null;
-        bool safeStartup=!s.Demo && StartupSafety.CanEnable(AppContext.BaseDirectory);
-        var startup=Check(panel,T("Запускать при входе в Windows","Start when I sign in to Windows"),auto);startup.IsEnabled=!s.Demo && (auto || safeStartup);
-        if(!s.Demo && !safeStartup)
-            Label(panel,T("Проверьте права на папку программы. Отключите автозапуск и распакуйте ZIP в личную папку %LOCALAPPDATA%\\Programs\\NetMeter.","Check the program folder permissions. Turn off startup and extract the ZIP to your private %LOCALAPPDATA%\\Programs\\NetMeter folder."));
-        Button(panel,T("Сохранить настройки","Save settings"),()=>{
+        var startup=Check(panel,T("Запускать при входе в Windows","Start when I sign in to Windows"),auto);
+        startup.IsEnabled=!s.Demo;
+        if(!s.Demo)
+            Label(panel,T("Для автозапуска NetMeter сохранит защищённую копию программы в профиле Windows.",
+                "NetMeter will keep a private copy in your Windows profile for startup."));
+        bool saving=false;
+        win.Closing+=(_,e)=>{if(saving && !Application.Current.Dispatcher.HasShutdownStarted)e.Cancel=true;};
+        Button(panel,T("Сохранить настройки","Save settings"),async ()=>{
+            if(saving)return;
             try{
                 long bytes=0;
                 if(!string.IsNullOrWhiteSpace(limit.Text)){
@@ -57,17 +61,34 @@ public static class Dialogs
                     }
                     bytes=(long)(gb*1e9m);
                 }
-                if(!s.Demo && auto!=startup.IsChecked){
-                    if(startup.IsChecked==true && !StartupSafety.CanEnable(AppContext.BaseDirectory)){
-                        MessageBox.Show(win,T("Нельзя включить автозапуск из этой папки.","Cannot enable startup from this folder."));return;
+                saving=true;
+                panel.IsEnabled=false;
+                bool enable=startup.IsChecked==true;
+                string? command=null;
+                if(!s.Demo && enable){
+                    try{
+                        var modulus=typeof(Dialogs).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+                            .SingleOrDefault(a=>a.Key=="StartupPublicKey")?.Value;
+                        if(string.IsNullOrEmpty(modulus)) throw new System.IO.InvalidDataException();
+                        var profile=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                        string exe=await Task.Run(()=>StartupCopy.Prepare(AppContext.BaseDirectory,profile,Convert.FromHexString(modulus)));
+                        command="\""+exe+"\"";
+                    }catch(Exception ex){
+                        MessageBox.Show(win,T("Не удалось подготовить копию для автозапуска. Распакуйте ZIP полностью и проверьте свободное место и права на папку профиля.",
+                            "Could not prepare the startup copy. Extract the entire ZIP and check available space and profile permissions.")+"\n"+ex.GetType().Name);
+                        return;
                     }
-                    using var run=Registry.CurrentUser.CreateSubKey(Run);
-                    if(startup.IsChecked==true)run.SetValue("NetMeter","\""+Environment.ProcessPath+"\"");
-                    else run.DeleteValue("NetMeter",false);
                 }
                 s.Apply(new(bytes,(string?)card.SelectedValue??"",glass.IsChecked==true,checks.Where(k=>k.Value.IsChecked==true).Select(k=>k.Key).ToArray(),language.SelectedIndex==0?"en":"ru"));
+                if(!s.Demo && (auto || enable)){
+                    using var run=Registry.CurrentUser.CreateSubKey(Run);
+                    if(enable)run.SetValue("NetMeter",command!);
+                    else run.DeleteValue("NetMeter",false);
+                }
+                saving=false;
                 win.Close();
             }catch{MessageBox.Show(win,T("Не удалось сохранить. Проверьте права на папку данных и автозапуск.","Could not save settings. Check the data folder and startup permissions."));}
+            finally{saving=false;panel.IsEnabled=true;}
         });
         if(!s.Demo){
             Label(panel,T("Геолокация","IP geolocation"),true);

@@ -10,11 +10,17 @@ NetMeter tracks how much data your Windows 11 PC sends and receives. If your ISP
 
 ## Getting started
 
-1. Download **NetMeter-v0.2-win-x64.zip** from the release assets and extract the entire archive to a private folder such as `%LOCALAPPDATA%\Programs\NetMeter`. Avoid folders writable by other users. It includes the .NET 10 runtime and the DB-IP Lite country database. GitHub’s source archives are for developers.
+1. Download **NetMeter-v0.2-win-x64.zip** from the release assets and extract the entire archive to a folder of your choice. Use a trusted location. The ZIP includes the .NET 10 runtime and the DB-IP Lite country database. GitHub’s source archives are for developers.
 2. Install [Npcap](https://npcap.com/#download) to measure traffic. Installing the driver requires administrator privileges. Review the [Npcap license](https://npcap.com/license) before installing.
 3. Run **NetMeter.exe**. Look for the ring in the system tray, including the hidden icons menu next to the clock.
 
 Left-click the ring to show or hide the panel. Right-click for history, settings, and exit. To preview the app without a driver, exit any running copy and run `NetMeter.exe --demo`. Demo data stays in memory.
+
+## Start at sign-in
+
+Open Settings, select **Start when I sign in to Windows**, and save. NetMeter verifies and copies its release files to `%LOCALAPPDATA%\NetMeter\Startup` for the current user. The original folder can then be moved. No administrator access is required for this step.
+
+To upgrade, exit the running copy, extract the new release, run it and save Settings with startup enabled. To turn startup off, clear the checkbox and save. Private copies remain on disk until removed. Use the complete release ZIP or the build script below. A plain development build does not include the startup manifest.
 
 ## Language
 

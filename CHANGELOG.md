@@ -6,7 +6,8 @@ NetMeter helps you track a monthly allowance for traffic outside Russia. The rin
 
 - Fixed a tray icon crash at very low usage with a large monthly cap. Existing settings and usage history are preserved.
 - Updated the bundled .NET runtimes to 10.0.16 and added permission checks for startup at sign-in.
-- To upgrade, exit NetMeter, extract the full ZIP into a private folder such as `%LOCALAPPDATA%\Programs\NetMeter`, then run NetMeter.exe. If you moved the app, turn startup off, save, then enable it again from the new location.
+- Start at sign-in now works independently of the extraction folder. NetMeter verifies the package and creates a private startup copy in your Windows profile.
+- To upgrade, exit NetMeter, extract the complete ZIP, run the new copy, and save Settings with startup enabled.
 
 ## New in v0.2
 
