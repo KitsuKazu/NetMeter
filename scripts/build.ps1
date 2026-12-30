@@ -9,7 +9,7 @@ $root=(Get-Location).Path
 $out=Join-Path $root 'dist'
 [IO.Directory]::CreateDirectory($out) | Out-Null
 $stage=Join-Path $out ([guid]::NewGuid().ToString())
-$zip=Join-Path $out 'NetMeter-v0.1-win-x64.zip'
+$zip=Join-Path $out 'NetMeter-v0.2-win-x64.zip'
 $tmp="$stage.zip"
 $dbName='dbip-country-lite-2026-12.mmdb'
 $expected='83D74F5DDEDE7AA8A842E4025318F5428E06DB969593A9210B92C80B17C09C1D'
@@ -40,11 +40,11 @@ try {
     Invoke-DotNetChecked test Tests/Tests.csproj -c Release --no-build --no-restore
     Invoke-DotNetChecked publish NetMeter/NetMeter.csproj -c Release -r win-x64 --self-contained true --no-restore -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o $stage
     Copy-Item -LiteralPath 'licenses' -Destination $stage -Recurse
-    Copy-Item -LiteralPath 'ИНСТРУКЦИЯ.txt',$db -Destination $stage
+    Copy-Item -LiteralPath 'USER-GUIDE.txt',$db -Destination $stage
     [IO.Compression.ZipFile]::CreateFromDirectory($stage,$tmp,[IO.Compression.CompressionLevel]::Optimal,$false)
     $archive=[IO.Compression.ZipFile]::OpenRead($tmp)
     try{
-        foreach($file in 'NetMeter.exe','coreclr.dll','PresentationFramework.dll','NetMeter.dll','SharpPcap.dll','ИНСТРУКЦИЯ.txt','licenses/Components.txt','licenses/DB-IP.txt',$dbName){
+        foreach($file in 'NetMeter.exe','coreclr.dll','PresentationFramework.dll','NetMeter.dll','SharpPcap.dll','USER-GUIDE.txt','licenses/Components.txt','licenses/DB-IP.txt',$dbName){
             if(!$archive.GetEntry($file) -and !$archive.GetEntry($file.Replace('/','\'))){throw "Missing $file"}
         }
         foreach($entry in $archive.Entries){

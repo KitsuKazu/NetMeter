@@ -8,7 +8,12 @@ namespace Meter;
 public sealed class Geo(GeoCache cache,string file):IDisposable
 {
     Reader? reader;
-    public string Status {get;private set;}="Нет базы MMDB · страна не определена";
+    string database = "";
+    bool bundledCopy, failedImport;
+    public string Status => reader == null ? Ui.T("Нет базы MMDB · страна не определена","No MMDB · country unknown")
+        : database + (!bundledCopy ? "" : failedImport
+            ? Ui.T(" · используется комплектная база из-за ошибки импорта"," · using bundled copy after import error")
+            : Ui.T(" · из комплекта"," · bundled"));
     public volatile bool Fault;
     public bool Ready=>reader!=null && !Fault;
     static string? Iso(Dictionary<string,object>? row)=>row?.GetValueOrDefault("country") is IDictionary<string,object> country && country.TryGetValue("iso_code",out var code)?code as string:null;
@@ -16,7 +21,7 @@ public sealed class Geo(GeoCache cache,string file):IDisposable
 
     public void LoadStartup(string applicationDirectory)
     {
-        bool failedImport = false;
+        failedImport = false;
         if (File.Exists(file))
         {
             try { Load(file, false); return; }
@@ -29,9 +34,7 @@ public sealed class Geo(GeoCache cache,string file):IDisposable
             try
             {
                 Load(bundled, false);
-                Status += failedImport
-                    ? " · используется комплектная база из-за ошибки импорта"
-                    : " · из комплекта";
+                bundledCopy = true;
                 return;
             }
             catch { Fault = true; }
@@ -59,7 +62,7 @@ public sealed class Geo(GeoCache cache,string file):IDisposable
                 catch{Fault=true;return null;}
             });
             reader?.Dispose();reader=next;
-            Fault=false;Status=$"{next.Metadata.DatabaseType} · {next.Metadata.BuildDate:dd.MM.yyyy}";
+            Fault=false;bundledCopy=false;database=$"{next.Metadata.DatabaseType} · {next.Metadata.BuildDate:dd.MM.yyyy}";
         }catch{next.Dispose();throw;}
     }
     public void Dispose(){cache.Replace(_=>null);reader?.Dispose();}
@@ -110,4 +113,3 @@ public static class Vault
         finally{Marshal.ZeroFreeCoTaskMemUnicode(c.Blob);}
     }
 }
-

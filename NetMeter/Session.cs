@@ -1,4 +1,5 @@
-﻿global using System;
+﻿global using static Meter.Ui;
+global using System;
 global using System.Linq;
 global using System.Collections.Generic;
 global using System.Windows;
@@ -17,7 +18,7 @@ using System.Diagnostics;
 using System.Windows.Threading;
 using System.Threading;
 namespace NetMeter;
-public record Options(long Limit=0,string Adapter="",bool Glass=true,int[]? Alerts=null);
+public record Options(long Limit=0,string Adapter="",bool Glass=true,int[]? Alerts=null,string? Language=null);
 public sealed class Session:IDisposable
 {
     static readonly string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"NetMeter");
@@ -42,7 +43,7 @@ public sealed class Session:IDisposable
     public Quota Usage {get;private set;}
     public static DateOnly Today=>DateOnly.FromDateTime(DateTime.Now);
     public string Error=>StorageError!=""?StorageError:Capture.Error;
-    public string State=>Demo?"Демо":Error!=""?Error:!Geo.Ready?"Нет базы MMDB · страна не определена":"Захват · "+Capture.Active;
+    public string State=>Demo?T("Демо","Demo"):Error!=""?Error:!Geo.Ready ? T("Нет базы MMDB · страна не определена","No MMDB · country unknown"):T("Захват · ","Capturing · ")+Capture.Active;
     public Session(bool demo){
         Demo=demo;
         if(!demo)Directory.CreateDirectory(Folder);
@@ -66,7 +67,8 @@ public sealed class Session:IDisposable
             for(int j=0;j<60;j++)for(int i=0;i<2;i++)Rates[i][j]=(i==0?84.3:12.1)*(0.28+j*.011+.13*Math.Sin(j*.44+i)+.09*Math.Cos(j*1.7));
             Rates[0][59]=84.3;Rates[1][59]=12.1;
         }else{
-            if(File.Exists(Config))try{Settings=JsonSerializer.Deserialize<Options>(File.ReadAllText(Config))??new();}catch{StorageError="Проверьте настройки и сохраните заново.";}
+            if(File.Exists(Config))try{Settings=JsonSerializer.Deserialize<Options>(File.ReadAllText(Config))??new();}catch{StorageError=T("Проверьте настройки и сохраните заново.","Review your settings and save again.");}
+            Ui.Select(Settings.Language);
             Geo.LoadStartup(AppContext.BaseDirectory);
             Capture.Start(Settings.Adapter);
             NetworkChange.NetworkAddressChanged+=NetworkChanged;
@@ -85,7 +87,7 @@ public sealed class Session:IDisposable
             File.Move(Config+".tmp",Config,true);StorageError="";
             if(Settings.Adapter!=next.Adapter||Capture.Error!="")Capture.Start(next.Adapter);
         }
-        Settings=next;Calculate();Changed?.Invoke();
+        Ui.Select(next.Language);Settings=next;Calculate();Changed?.Invoke();
     }
     void Calculate(){
         var values=Db.Sum(Quota.Month(Today),Today);
@@ -104,15 +106,15 @@ public sealed class Session:IDisposable
             down=a;up=b;
             if(++seconds%5==0){
                 if(!Capture.Poll() || (seconds%30==0 && Capture.Error!="" && Capture.Installed))Capture.Start(Settings.Adapter);
-                try{Db.Flush();if(StorageError.StartsWith("Ошибка записи"))StorageError="";}
-                catch{StorageError="Ошибка записи SQLite · проверьте свободное место";}
+                try{Db.Flush();if(StorageError.Contains("SQLite"))StorageError="";}
+                catch{StorageError=T("Ошибка записи SQLite · проверьте свободное место","SQLite write failed · check free disk space");}
             }
         }
         Calculate();
         try{
             var fired=(Settings.Alerts??[]).Where(t=>Db.NotifyOnce(Today,t,Usage)).ToArray();
-            if(fired.Length>0)Alert?.Invoke("Достигнут порог "+string.Join("% / ",fired)+"% месячного лимита");
-        }catch{StorageError="Ошибка записи уведомлений SQLite";}
+            if(fired.Length>0)Alert?.Invoke(T("Достигнут порог ","Reached ")+string.Join("% / ",fired)+T("% месячного лимита","% of your monthly cap"));
+        }catch{StorageError=T("Ошибка записи уведомлений SQLite","Could not save alerts to SQLite");}
         Changed?.Invoke();
     }
     public void Dispose(){
@@ -123,5 +125,3 @@ public sealed class Session:IDisposable
         Capture.Dispose();Pipe.Complete();consumer.GetAwaiter().GetResult();Geo.Dispose();Db.Dispose();
     }
 }
-
-

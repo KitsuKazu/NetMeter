@@ -1,0 +1,100 @@
+﻿NetMeter 0.2 for Windows 11 x64
+
+Authors — KitsuKazu and Codex (AI assistant by OpenAI)
+
+Getting started
+
+Extract the entire ZIP into a permanent folder such as
+%LOCALAPPDATA%\Programs\NetMeter. The .NET runtime is included.
+
+Install Npcap from https://npcap.com/#download to measure traffic.
+Review the Npcap license before installing. Driver installation requires
+administrator privileges. NetMeter does not install the driver for you.
+Restart NetMeter after installing Npcap. If Npcap restricts capture to
+administrators, you may need elevated privileges. Otherwise, use a standard
+account.
+
+Run NetMeter.exe and look for the ring next to the clock. If you cannot
+see it, expand the hidden icons menu. Left-click to show or hide usage.
+Press Escape or click outside the panel to hide it. Right-click the ring
+to open history, change settings, or exit.
+
+Only one copy runs at a time. To preview the interface, exit NetMeter
+and run NetMeter.exe --demo. Demo data stays in memory. Demo mode does
+not capture packets or change Windows settings.
+
+Language
+
+Right-click the tray icon and open Settings (Настройки). Choose English
+or Русский under Language / Язык and save. The change applies immediately.
+NetMeter remembers this choice between sessions outside demo mode.
+
+Country database
+
+NetMeter automatically reads dbip-country-lite-2026-12.mmdb from the
+folder containing NetMeter.exe. No account or license key is required.
+IP Geolocation by DB-IP · https://db-ip.com/
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+
+For a newer copy, download the MMDB edition from
+https://db-ip.com/db/download/ip-to-country-lite
+Extract the .gz file and select the .mmdb file in Settings. NetMeter
+copies the database to your local data folder. It prefers the imported
+copy and falls back to the bundled file if the import cannot be read.
+Without a working database, all new traffic appears as unknown.
+
+You can also download GeoLite2 Country from MaxMind. Enter your MaxMind
+account ID and license key in Settings. You can save the credentials in
+Windows Credential Manager. Confirm the download to replace the imported
+database. NetMeter verifies the archive's SHA-256 checksum and validates
+the database before replacing the previous copy. Keep the database current
+under the provider's license terms.
+https://dev.maxmind.com/geoip/updating-databases/
+
+Network adapters and notifications
+
+NetMeter automatically selects active physical adapters with a gateway.
+For a bridge or a custom network setup, choose a single active adapter.
+Diagnostics at the bottom of Settings show capture status and dropped
+packets for the current session. An unavailable figure means the driver
+did not report it. Switching networks can temporarily interrupt capture.
+
+The monthly cap and startup at sign-in are off by default. Enter your
+allowance in decimal GB and choose notification thresholds. Clear the
+field to disable the cap. Save your changes. Each threshold triggers
+at most once per calendar month. Windows Do Not Disturb can hide alerts.
+
+Understanding usage
+
+The ring tracks both uploads and downloads to IP addresses outside Russia
+during the current calendar month. It is teal below 70%, gold from 70%,
+orange from 85%, and red from 95%. The period tabs affect only the table.
+Weeks start on Monday. Dates use local time. Each speed chart covers the
+last 60 seconds. One GB equals 1,000,000,000 bytes.
+
+History includes days with recorded data. NetMeter cannot reconstruct
+traffic missed while it was off. An unexpected shutdown may lose the
+last few seconds of data. Totals are normally saved every five seconds.
+
+NetMeter counts IP bytes observed on this PC in both directions, including
+fragments and retransmissions. It excludes local networks and special-use
+addresses. The remote IP estimates the country of the endpoint. It does
+not identify the network route or website owner. A VPN may expose only
+the tunnel endpoint. Tunnels on a router or inside a LAN can obscure some
+traffic. Network offloading, packet loss, sleep, and ISP accounting methods
+may affect totals. Country database updates apply only to new traffic.
+
+Data and removal
+
+%LOCALAPPDATA%\NetMeter contains traffic.db (daily totals, start time,
+and notification records), settings.json, and any imported Country.mmdb.
+NetMeter does not save packets, IP addresses, or domain names. It sends
+no cloud telemetry.
+
+To uninstall, disable startup at sign-in and save your settings. Remove
+any saved MaxMind key in Settings, then exit from the tray menu. Delete
+the program folder. Delete the data folder only if you no longer want
+your history. The NetMeter/GeoLite2 credential can also be removed in
+Windows Credential Manager. The startup entry is named NetMeter under
+HKCU\Software\Microsoft\Windows\CurrentVersion\Run. Remove Npcap separately
+if no other application needs it. Third-party notices are in licenses.

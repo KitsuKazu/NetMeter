@@ -41,9 +41,9 @@ internal sealed class Tray:IDisposable
     }
     ContextMenu MakeMenu(){
         var menu=new ContextMenu();
-        foreach(string name in new[]{"Статистика","Настройки","Выход"}){
+        foreach(string name in new[]{T("Статистика","History"),T("Настройки","Settings"),T("Выход","Exit")}){
             var item=new MenuItem{Header=name};menu.Items.Add(item);
-            item.Click+=(_,_)=>{if(name=="Выход")Application.Current.Shutdown();else Open(name=="Настройки");};
+            item.Click+=(_,_)=>{if(name==T("Выход","Exit"))Application.Current.Shutdown();else Open(name==T("Настройки","Settings"));};
         }
         return menu;
     }
@@ -51,7 +51,7 @@ internal sealed class Tray:IDisposable
         popup?.Hide();
         if(other!=null){other.Activate();return;}
         other=settings?Dialogs.Settings(session):Dialogs.History(session);
-        other.Closed+=(_,_)=>other=null;other.Show();other.Activate();
+        other.Closed+=(_,_)=>{other=null;menu=null;};other.Show();other.Activate();
     }
     System.Drawing.Point Anchor(){
         Identifier id=new(){Size=Marshal.SizeOf<Identifier>(),Window=source.Handle,Id=1};
@@ -76,7 +76,7 @@ internal sealed class Tray:IDisposable
         return 0;
     }
     void Balloon(string text){
-        data.Flags=16;data.Title=session.Demo?"NetMeter · Демо":"NetMeter";data.Info=text;data.Kind=1;
+        data.Flags=16;data.Title=session.Demo?T("NetMeter · Демо","NetMeter · Demo"):"NetMeter";data.Info=text;data.Kind=1;
         Shell_NotifyIconW(1,ref data);
     }
     void Update(){
@@ -103,16 +103,14 @@ internal sealed class Tray:IDisposable
     [STAThread]static void Main(string[] args){
         using var mutex=new Mutex(true,@"Local\NetMeter.User."+System.Security.Principal.WindowsIdentity.GetCurrent().User!.Value,out bool owner);
         if(!owner)return;
-        CultureInfo.CurrentCulture=CultureInfo.GetCultureInfo("ru-RU");
-        CultureInfo.CurrentUICulture=CultureInfo.CurrentCulture;
+        Ui.Select(null);
         var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
         try{
             using var session=new Session(args.Contains("--demo"));
             using var tray=new Tray(session);
             app.Run();
         }catch(Exception ex){
-            MessageBox.Show("Ошибка NetMeter. Проверьте доступ к папке данных.\n"+ex.Message,"NetMeter",MessageBoxButton.OK,MessageBoxImage.Error);
+            MessageBox.Show(T("Ошибка NetMeter. Проверьте доступ к папке данных.\n","NetMeter error. Check access to the data folder.\n")+ex.Message,"NetMeter",MessageBoxButton.OK,MessageBoxImage.Error);
         }
     }
 }
-

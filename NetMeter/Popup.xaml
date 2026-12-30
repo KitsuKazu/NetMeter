@@ -19,13 +19,13 @@
  <TextBlock Text="NetMeter" FontSize="18" FontWeight="SemiBold" Margin="9,0"/>
  <TextBlock Text="{Binding Mode}" FontWeight="SemiBold"/>
  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
- <Button FontFamily="Segoe Fluent Icons" FontSize="18" Content="&#xE81C;" ToolTip="История" Click="History" Width="34"/>
- <Button FontFamily="Segoe Fluent Icons" FontSize="18" Content="&#xE713;" ToolTip="Настройки" Click="Settings" Width="34"/>
+ <Button FontFamily="Segoe Fluent Icons" FontSize="18" Content="&#xE81C;" ToolTip="{Binding History}" Click="History" Width="34"/>
+ <Button FontFamily="Segoe Fluent Icons" FontSize="18" Content="&#xE713;" ToolTip="{Binding Settings}" Click="Settings" Width="34"/>
  </StackPanel>
  </DockPanel>
  <Grid Margin="0,9,0,0">
  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
- <Button Tag="0" Click="Period" Content="Сегодня"/><Button Tag="1" Click="Period" Grid.Column="1" Content="Неделя"/><Button Tag="2" Click="Period" Grid.Column="2" Content="Месяц"/>
+ <Button Tag="0" Click="Period" Content="{Binding Today}"/><Button Tag="1" Click="Period" Grid.Column="1" Content="{Binding Week}"/><Button Tag="2" Click="Period" Grid.Column="2" Content="{Binding Month}"/>
  <Rectangle Width="1" Fill="#407890AB" Height="15" HorizontalAlignment="Right"/><Rectangle Grid.Column="1" Width="1" Fill="#407890AB" Height="15" HorizontalAlignment="Right"/>
  <Rectangle Grid.ColumnSpan="3" Height="1" Fill="#337890AB" VerticalAlignment="Bottom"/>
  <Border Grid.Column="{Binding Period}" Background="{Binding Accent}" Height="3" CornerRadius="2" VerticalAlignment="Bottom" Margin="9,0"/>
@@ -38,8 +38,8 @@
  <Viewbox MaxWidth="72" StretchDirection="DownOnly"><TextBlock Text="{Binding Percent}" FontWeight="Bold" FontSize="24"/></Viewbox>
  </Grid>
  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0">
- <TextBlock Text="За месяц" FontSize="12" Opacity=".8"/>
- <TextBlock Text="Зарубежный трафик" FontSize="15.5"/>
+ <TextBlock Text="{Binding MonthLabel}" FontSize="12" Opacity=".8"/>
+ <TextBlock Text="{Binding International}" FontSize="15.5"/>
  <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,3"><TextBlock Text="{Binding Used}" FontSize="21" FontWeight="SemiBold"/></Viewbox>
  <TextBlock Text="{Binding Remaining}" TextWrapping="Wrap"/>
  </StackPanel>
@@ -55,4 +55,3 @@
  </StackPanel>
  </Border>
 </Window>
-

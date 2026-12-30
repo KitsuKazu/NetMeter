@@ -1,25 +1,36 @@
-﻿# NetMeter v0.1 · Windows 11 x64
+﻿# NetMeter v0.2 · Windows 11 x64
 
-NetMeter помогает следить за расходом зарубежного трафика, когда на него действует отдельный лимит. Кольцо возле часов показывает, какая доля лимита уже израсходована. Наведите курсор, чтобы увидеть остаток, или нажмите на значок, чтобы открыть подробную статистику.
+NetMeter helps you track a monthly allowance for traffic outside Russia. The ring in the system tray shows how much you’ve used. Hover over it to see the remaining allowance, or click it for a breakdown of uploads and downloads.
 
-## Что умеет первая версия
+## New in v0.2
 
-- **Месячный лимит.** Учитывает полученные и отправленные данные. Цвет кольца меняется при 70, 85 и 95%. Можно включить уведомления на 50, 80, 90 и 100%.
-- **Разбивка по странам.** Показывает три категории — российский, зарубежный и неопределённый трафик. Страна определяется на компьютере по удалённому IP.
-- **История и скорость.** Таблица доступна за сегодня, текущую неделю и месяц. В истории можно выбрать даты. Два графика показывают приём и отправку за последние 60 секунд.
-- **Выбор подключения.** Программа автоматически выбирает активные физические адаптеры со шлюзом. В настройках можно указать один интерфейс вручную.
-- **Локальное хранение.** В SQLite сохраняются суммарные объёмы. Пакеты, IP-адреса и домены на диск не записываются.
+- **English and Russian interface.** Open Settings, choose a language, and save. The tray menu, usage panel, history, alerts, and diagnostics switch languages without a restart.
+- **Localized units and numbers.** The same amount appears as 35.5 GB in English and 35,5 ГБ in Russian.
+- **Clearer monthly usage.** The ring is labeled “This month” so you can switch table periods without losing sight of your monthly allowance.
 
-## Как запустить
+## How it works
 
-1. Скачайте **NetMeter-v0.1-win-x64.zip** из списка файлов релиза и распакуйте целиком.
-2. Установите [Npcap](https://npcap.com/#download), если он ещё не установлен. Для установки драйвера потребуются права администратора.
-3. Откройте **NetMeter.exe**. Значок появится в трее, иногда под стрелкой рядом с часами. Лимит по умолчанию выключен. Чтобы задать его в ГБ, нажмите правой кнопкой на значок и выберите «Настройки».
+- **Monthly allowance.** The ring changes color at 70%, 85%, and 95%. You can enable notifications at 50%, 80%, 90%, and 100%.
+- **Offline country lookup.** NetMeter groups traffic into Russia, other countries, and unknown locations using a local IP database.
+- **Usage history.** Switch between today, this week, and this month, or select a date range to compare daily totals.
+- **Live speeds.** Separate charts show download and upload speeds over the last 60 seconds.
+- **Adapter selection.** NetMeter automatically selects active physical adapters with a gateway. You can also choose one adapter manually.
+- **Local storage.** SQLite stores daily totals. NetMeter does not save packets, IP addresses, or domain names.
 
-В ZIP уже есть .NET 10 и база стран. Для просмотра интерфейса без драйвера запустите `NetMeter.exe --demo` при закрытой основной программе.
+## Installation
 
-## Ограничения
+1. Download **NetMeter-v0.2-win-x64.zip** from the release assets and extract the entire archive.
+2. Install [Npcap](https://npcap.com/#download) if you don’t already have it. Installing the driver requires administrator privileges.
+3. Run **NetMeter.exe** and look for the ring in the system tray. To enable the optional monthly cap, right-click the ring and open Settings.
 
-NetMeter считает наблюдаемые IP-байты. Показания могут отличаться от счёта провайдера. При VPN может определяться страна узла туннеля. Для адресов без записи в базе страна остаётся неопределённой. После обновления базы история не пересчитывается.
+The ZIP includes .NET 10 and a country database. To preview the app without Npcap, exit any running copy and run `NetMeter.exe --demo`.
 
-[IP Geolocation by DB-IP](https://db-ip.com/) · [IP to Country Lite](https://db-ip.com/db/download/ip-to-country-lite), декабрь 2026 года · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). База распространяется без изменений после распаковки gzip.
+## Limitations
+
+NetMeter counts IP bytes observed on your PC. Your ISP’s totals may differ. If you use a VPN, the country shown may be the location of the VPN endpoint. Updating the country database does not reclassify past traffic.
+
+[IP Geolocation by DB-IP](https://db-ip.com/) · [IP to Country Lite](https://db-ip.com/db/download/ip-to-country-lite), December 2026 · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The database is unchanged after gzip decompression.
+
+## Authors
+
+[KitsuKazu](https://github.com/KitsuKazu) and Codex (AI assistant by OpenAI).

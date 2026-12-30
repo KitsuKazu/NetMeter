@@ -16,4 +16,14 @@ public class FormatTests
     [InlineData(1000000000000, "1 ТБ")]
     public void Volume(long bytes, string expected) =>
         Assert.Equal(expected, NetMeter.TrafficFormat.Volume(bytes));
+
+    [Theory]
+    [InlineData(0, "0 GB")]
+    [InlineData(50, "< 0.1 KB")]
+    [InlineData(1500, "1.5 KB")]
+    [InlineData(1000000, "1 MB")]
+    [InlineData(35500000000, "35.5 GB")]
+    [InlineData(1000000000000, "1 TB")]
+    public void EnglishVolume(long bytes, string expected) =>
+        Assert.Equal(expected, NetMeter.TrafficFormat.Volume(bytes, true));
 }

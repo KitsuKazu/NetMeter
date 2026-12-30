@@ -7,12 +7,22 @@ public sealed class ViewModel(Session s):INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
     public int Period{get;set;}=2;
-    public string Mode=>s.Demo?"Демо":"";
-    public string Status=>s.Demo?"":string.Join(" · ",new[]{s.Error,s.Geo.Ready?"":"Нет базы MMDB · откройте настройки"}.Where(v=>v!=""));
-    public static string Gb(long n)=>TrafficFormat.Volume(n);
-    public static string Left(Quota q)=>q.Limit<=0?"Без лимита":(q.Used>q.Limit?"Перерасход ":"Осталось ")+Gb(Math.Abs(q.Limit-q.Used));
+    public string Mode=>s.Demo?T("Демо","Demo"):"";
+    public string Today=>T("Сегодня","Today");
+    public string Week=>T("Неделя","Week");
+    public string Month=>T("Месяц","Month");
+    public string History=>T("История","History");
+    public string Settings=>T("Настройки","Settings");
+    public string MonthLabel=>T("За текущий месяц","This month");
+    public string International=>T("Зарубежный трафик","International traffic");
+    public string[] Labels => Ui.English
+        ? ["Traffic","Russia","International","Unknown","Total","↓ Received","↑ Sent"]
+        : ["Трафик","Российский","Зарубежный","Не определён","Всего","↓ Получено","↑ Отправлено"];
+    public string Status=>s.Demo?"":string.Join(" · ",new[]{s.Error,s.Geo.Ready?"":T("Нет базы MMDB · откройте настройки","Missing MMDB · open Settings")}.Where(v=>v!=""));
+    public static string Gb(long n)=>TrafficFormat.Volume(n,Ui.English);
+    public static string Left(Quota q)=>q.Limit<=0?T("Без лимита","No cap"):(q.Used>q.Limit?T("Перерасход ","Over by "):T("Осталось ","Remaining "))+Gb(Math.Abs(q.Limit-q.Used));
     Quota Q=>s.Usage;
-    public string Used=>Gb(Q.Used)+(Q.Limit>0?$" из {Q.Limit/1e9m:0.#########} ГБ":"");
+    public string Used=>Gb(Q.Used)+(Q.Limit>0?T(" из "," of ")+(Q.Limit/1e9m).ToString("0.#########",Ui.Culture)+T(" ГБ"," GB"):"");
     public string Remaining=>Left(Q);
     public string Percent=>Q.Limit>0?$"{decimal.Floor(Q.Percent)}%":"∞";
     public Brush Accent=>Paint("#00ADA0");
@@ -30,8 +40,8 @@ public sealed class ViewModel(Session s):INotifyPropertyChanged
             return g;
         }
     }
-    public string Down=>$"↓ {s.Rates[0][59]:N1} Мбит/с";
-    public string Up=>$"↑ {s.Rates[1][59]:N1} Мбит/с";
+    public string Down=>$"↓ {s.Rates[0][59].ToString("N1",Ui.Culture)} "+T("Мбит/с","Mbps");
+    public string Up=>$"↑ {s.Rates[1][59].ToString("N1",Ui.Culture)} "+T("Мбит/с","Mbps");
     public string[] Values{get;private set;}=[];
     public void Refresh(){
         var d=Session.Today;
@@ -65,7 +75,6 @@ public partial class Popup:Window
     public Popup(Session s,Action<bool> show){
         session=s;open=show;vm=new(s);vm.Refresh();InitializeComponent();DataContext=vm;
         Down.Data=s.Rates[0];Up.Data=s.Rates[1];Up.Ink="#9655ED";
-        string[] labels=["Трафик","Российский","Зарубежный","Не определён","Всего"];
         string[] colors=["","#0084F5","#00B5A4","#889AB8"];
         foreach(int width in new[]{125,103,114})Table.ColumnDefinitions.Add(new(){Width=new GridLength(width,GridUnitType.Star)});
         for(int i=0;i<5;i++){
@@ -74,8 +83,8 @@ public partial class Popup:Window
                 var t=new TextBlock{FontWeight=i is 0 or 4?FontWeights.SemiBold:FontWeights.Normal,
                     FontSize=i==0?12.5:13.5,TextAlignment=j==0?TextAlignment.Left:TextAlignment.Right,
                     Margin=new(j==0&&i>0?18:0,0,0,0)};
-                if(j==0)t.Text=labels[i];
-                else if(i==0)t.Text=j==1?"↓ Получено":"↑ Отправлено";
+                if(j==0)t.SetBinding(TextBlock.TextProperty,new Binding($"Labels[{i}]"));
+                else if(i==0)t.SetBinding(TextBlock.TextProperty,new Binding($"Labels[{4+j}]"));
                 else t.SetBinding(TextBlock.TextProperty,new Binding($"Values[{2*(i-1)+j-1}]"));
                 Grid.SetColumn(t,j);Grid.SetRow(t,i);Table.Children.Add(t);
             }
@@ -125,4 +134,3 @@ public partial class Popup:Window
         Place();Show();UpdateLayout();Place();Activate();
     }
 }
-
