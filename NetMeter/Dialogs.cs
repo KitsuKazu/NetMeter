@@ -98,8 +98,6 @@ public static class Dialogs
         }
         Label(panel,T("Диагностика","Diagnostics"),true);
         var diag=Label(panel,"");
-        Label(panel,T("Авторы","Authors"),true);
-        Label(panel,T("KitsuKazu и Codex (OpenAI, ИИ-ассистент)","KitsuKazu and Codex (OpenAI AI assistant)"));
         void Update(){
             var c=s.Capture;var p=s.Pipe;
             diag.Text=Ui.English

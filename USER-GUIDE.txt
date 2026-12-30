@@ -1,7 +1,5 @@
 ﻿NetMeter 0.2 for Windows 11 x64
 
-Authors — KitsuKazu and Codex (AI assistant by OpenAI)
-
 Getting started
 
 Extract the entire ZIP into a permanent folder such as

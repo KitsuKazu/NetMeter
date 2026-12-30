@@ -30,7 +30,3 @@ The ZIP includes .NET 10 and a country database. To preview the app without Npca
 NetMeter counts IP bytes observed on your PC. Your ISP’s totals may differ. If you use a VPN, the country shown may be the location of the VPN endpoint. Updating the country database does not reclassify past traffic.
 
 [IP Geolocation by DB-IP](https://db-ip.com/) · [IP to Country Lite](https://db-ip.com/db/download/ip-to-country-lite), December 2026 · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The database is unchanged after gzip decompression.
-
-## Authors
-
-[KitsuKazu](https://github.com/KitsuKazu) and Codex (AI assistant by OpenAI).
