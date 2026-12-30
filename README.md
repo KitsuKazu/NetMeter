@@ -49,8 +49,4 @@ The script restores locked dependencies, builds the Release configuration, runs 
 
 Tests use a small [MaxMind test database](https://github.com/maxmind/MaxMind-DB/blob/main/test-data/GeoIP2-Country-Test.mmdb) in `qa/test.mmdb` under the [MIT license](qa/test-license.txt).
 
-## Authors
-
-**[KitsuKazu](https://github.com/KitsuKazu)** and **Codex** (AI assistant by OpenAI).
-
 [User guide and removal instructions](USER-GUIDE.txt) · [Third-party licenses](licenses/Components.txt) · [Changelog](CHANGELOG.md)
