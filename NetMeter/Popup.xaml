@@ -1,0 +1,58 @@
+﻿<Window x:Class="NetMeter.Popup" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:NetMeter"
+ Width="380" SizeToContent="Height" WindowStyle="None" AllowsTransparency="True" ResizeMode="NoResize" Background="Transparent" ShowInTaskbar="False" Topmost="True" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13.5" Foreground="#102039" Title="NetMeter" UseLayoutRounding="True">
+ <Window.Resources>
+ <Style TargetType="Button">
+ <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+ <Setter Property="Cursor" Value="Hand"/>
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+ <Border x:Name="b" CornerRadius="6" Background="Transparent" Padding="5,4"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+ <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#208493AD"/></Trigger>
+ <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Background" Value="#408493AD"/></Trigger></ControlTemplate.Triggers>
+ </ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Typography.NumeralAlignment" Value="Tabular"/></Style>
+ </Window.Resources>
+ <Border x:Name="Panel" CornerRadius="14" Padding="18,12,18,14" BorderBrush="#EFFFFFFF" BorderThickness="1" Background="#EEF5FB">
+ <StackPanel>
+ <DockPanel>
+ <Ellipse Width="22" Height="22" Stroke="#00ADA0" StrokeThickness="4"/>
+ <TextBlock Text="NetMeter" FontSize="18" FontWeight="SemiBold" Margin="9,0"/>
+ <TextBlock Text="{Binding Mode}" FontWeight="SemiBold"/>
+ <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+ <Button FontFamily="Segoe Fluent Icons" FontSize="18" Content="&#xE81C;" ToolTip="История" Click="History" Width="34"/>
+ <Button FontFamily="Segoe Fluent Icons" FontSize="18" Content="&#xE713;" ToolTip="Настройки" Click="Settings" Width="34"/>
+ </StackPanel>
+ </DockPanel>
+ <Grid Margin="0,9,0,0">
+ <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+ <Button Tag="0" Click="Period" Content="Сегодня"/><Button Tag="1" Click="Period" Grid.Column="1" Content="Неделя"/><Button Tag="2" Click="Period" Grid.Column="2" Content="Месяц"/>
+ <Rectangle Width="1" Fill="#407890AB" Height="15" HorizontalAlignment="Right"/><Rectangle Grid.Column="1" Width="1" Fill="#407890AB" Height="15" HorizontalAlignment="Right"/>
+ <Rectangle Grid.ColumnSpan="3" Height="1" Fill="#337890AB" VerticalAlignment="Bottom"/>
+ <Border Grid.Column="{Binding Period}" Background="{Binding Accent}" Height="3" CornerRadius="2" VerticalAlignment="Bottom" Margin="9,0"/>
+ </Grid>
+ <Grid Margin="0,12,0,10">
+ <Grid.ColumnDefinitions><ColumnDefinition Width="117"/><ColumnDefinition/></Grid.ColumnDefinitions>
+ <Grid Width="96" Height="96">
+ <Ellipse Stroke="#407993AE" StrokeThickness="9"/>
+ <Path Data="{Binding Arc}" Stroke="{Binding Color}" StrokeThickness="9" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+ <Viewbox MaxWidth="72" StretchDirection="DownOnly"><TextBlock Text="{Binding Percent}" FontWeight="Bold" FontSize="24"/></Viewbox>
+ </Grid>
+ <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0">
+ <TextBlock Text="За месяц" FontSize="12" Opacity=".8"/>
+ <TextBlock Text="Зарубежный трафик" FontSize="15.5"/>
+ <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,3"><TextBlock Text="{Binding Used}" FontSize="21" FontWeight="SemiBold"/></Viewbox>
+ <TextBlock Text="{Binding Remaining}" TextWrapping="Wrap"/>
+ </StackPanel>
+ </Grid>
+ <Grid x:Name="Table"/>
+ <UniformGrid Columns="2" Margin="0,13,0,0">
+ <StackPanel Margin="0,0,11,0"><local:Chart x:Name="Down" Height="32"/><TextBlock Margin="0,3,0,0" Text="{Binding Down}" HorizontalAlignment="Center"/></StackPanel>
+ <StackPanel Margin="11,0,0,0"><local:Chart x:Name="Up" Height="32"/><TextBlock Margin="0,3,0,0" Text="{Binding Up}" HorizontalAlignment="Center"/></StackPanel>
+ </UniformGrid>
+ <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0" HorizontalAlignment="Center">
+ <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding Status}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+ </TextBlock>
+ </StackPanel>
+ </Border>
+</Window>
+

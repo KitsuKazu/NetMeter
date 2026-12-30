@@ -1,0 +1,33 @@
+﻿Components shipped in the Windows x64 build
+
+.NET 10.0.13 runtime and Windows Desktop runtime
+MIT. See DotNet.txt, WindowsDesktop.txt, Third-Party-Notices.txt.
+https://github.com/dotnet/runtime
+https://github.com/dotnet/wpf
+
+Microsoft.Data.Sqlite.Core 10.0.13
+Copyright Microsoft Corporation. MIT. See EFCore.txt.
+https://github.com/dotnet/efcore
+
+SQLitePCLRaw.core 2.1.13, SQLitePCLRaw.bundle_winsqlite3 and
+SQLitePCLRaw.provider.winsqlite3 2.1.11
+Copyright Eric Sink and contributors. Apache License 2.0. See Apache-2.0.txt.
+https://github.com/ericsink/SQLitePCL.raw
+Windows supplies winsqlite3.dll.
+
+MaxMind.Db 5.3.0
+Copyright MaxMind, Inc. Apache License 2.0. See Apache-2.0.txt.
+https://github.com/maxmind/MaxMind-DB-Reader-dotnet
+
+SharpPcap 6.3.1
+MIT. See SharpPcap.txt.
+https://github.com/chmorgan/sharppcap
+
+PacketDotNet 1.4.8
+Mozilla Public License 2.0. See MPL-2.0.txt.
+Unmodified source code for the covered library is available at
+https://github.com/dotpcap/packetnet/tree/690707ce56d6e9c266daf6236c4f76ac5035334c
+
+Npcap and GeoLite2 databases are distributed separately by their respective vendors.
+
+DB-IP IP to Country Lite 2026-12. CC BY 4.0. See DB-IP.txt.

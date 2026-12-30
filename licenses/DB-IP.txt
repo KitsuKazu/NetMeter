@@ -1,0 +1,10 @@
+﻿IP Geolocation by DB-IP — https://db-ip.com/
+IP to Country Lite, December 2026. Copyright DB-IP.com.
+https://db-ip.com/db/download/ip-to-country-lite
+https://download.db-ip.com/free/dbip-country-lite-2026-12.mmdb.gz
+
+The bundled database is licensed under Creative Commons Attribution 4.0
+International (CC BY 4.0). https://creativecommons.org/licenses/by/4.0/
+The MMDB is distributed unchanged after gzip decompression.
+SHA-256 83D74F5DDEDE7AA8A842E4025318F5428E06DB969593A9210B92C80B17C09C1D
+Country coverage and accuracy are limited. No endorsement is implied.
