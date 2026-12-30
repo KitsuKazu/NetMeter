@@ -3,7 +3,7 @@
 Getting started
 
 Extract the entire ZIP into a permanent folder such as
-%LOCALAPPDATA%\Programs\NetMeter. The .NET runtime is included.
+%LOCALAPPDATA%\Programs\NetMeter. Use a folder only you and administrators can modify. The .NET runtime is included.
 
 Install Npcap from https://npcap.com/#download to measure traffic.
 Review the Npcap license before installing. Driver installation requires

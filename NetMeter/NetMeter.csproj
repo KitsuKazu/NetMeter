@@ -1,6 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
@@ -8,4 +9,4 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
-<ItemGroup><ProjectReference Include="../Platform/Platform.csproj"/><Compile Include="../starter/Ring.cs"/></ItemGroup></Project>
+<ItemGroup><ProjectReference Include="../Platform/Platform.csproj"/></ItemGroup></Project>

@@ -42,8 +42,12 @@ public static class Dialogs
         panel.Children.Add(card);
         if(card.SelectedIndex<0)card.SelectedIndex=0;
         var glass=Check(panel,T("Прозрачный фон","Translucent background"),opt.Glass);
-        bool auto=!s.Demo && Registry.CurrentUser.OpenSubKey(Run)?.GetValue("NetMeter")!=null;
-        var startup=Check(panel,T("Запускать при входе в Windows","Start when I sign in to Windows"),auto);startup.IsEnabled=!s.Demo;
+        using var runKey = s.Demo ? null : Registry.CurrentUser.OpenSubKey(Run);
+        bool auto=runKey?.GetValue("NetMeter")!=null;
+        bool safeStartup=!s.Demo && StartupSafety.CanEnable(AppContext.BaseDirectory);
+        var startup=Check(panel,T("Запускать при входе в Windows","Start when I sign in to Windows"),auto);startup.IsEnabled=!s.Demo && (auto || safeStartup);
+        if(!s.Demo && !safeStartup)
+            Label(panel,T("Проверьте права на папку программы. Отключите автозапуск и распакуйте ZIP в личную папку %LOCALAPPDATA%\\Programs\\NetMeter.","Check the program folder permissions. Turn off startup and extract the ZIP to your private %LOCALAPPDATA%\\Programs\\NetMeter folder."));
         Button(panel,T("Сохранить настройки","Save settings"),()=>{
             try{
                 long bytes=0;
@@ -54,6 +58,9 @@ public static class Dialogs
                     bytes=(long)(gb*1e9m);
                 }
                 if(!s.Demo && auto!=startup.IsChecked){
+                    if(startup.IsChecked==true && !StartupSafety.CanEnable(AppContext.BaseDirectory)){
+                        MessageBox.Show(win,T("Нельзя включить автозапуск из этой папки.","Cannot enable startup from this folder."));return;
+                    }
                     using var run=Registry.CurrentUser.CreateSubKey(Run);
                     if(startup.IsChecked==true)run.SetValue("NetMeter","\""+Environment.ProcessPath+"\"");
                     else run.DeleteValue("NetMeter",false);

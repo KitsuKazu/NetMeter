@@ -1,15 +1,15 @@
 ﻿Components shipped in the Windows x64 build
 
-.NET 10.0.13 runtime and Windows Desktop runtime
+.NET 10.0.16 runtime and Windows Desktop runtime
 MIT. See DotNet.txt, WindowsDesktop.txt, Third-Party-Notices.txt.
 https://github.com/dotnet/runtime
 https://github.com/dotnet/wpf
 
-Microsoft.Data.Sqlite.Core 10.0.13
+Microsoft.Data.Sqlite.Core 10.0.16
 Copyright Microsoft Corporation. MIT. See EFCore.txt.
 https://github.com/dotnet/efcore
 
-SQLitePCLRaw.core 2.1.13, SQLitePCLRaw.bundle_winsqlite3 and
+SQLitePCLRaw.core 2.1.14, SQLitePCLRaw.bundle_winsqlite3 and
 SQLitePCLRaw.provider.winsqlite3 2.1.11
 Copyright Eric Sink and contributors. Apache License 2.0. See Apache-2.0.txt.
 https://github.com/ericsink/SQLitePCL.raw

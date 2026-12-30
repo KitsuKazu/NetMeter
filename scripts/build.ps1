@@ -26,7 +26,11 @@ try {
             $gz=[IO.Compression.GZipStream]::new([IO.MemoryStream]::new($bytes),[IO.Compression.CompressionMode]::Decompress)
             $buffer=[IO.MemoryStream]::new()
             try {
-                $gz.CopyTo($buffer)
+                $chunk = [byte[]]::new(65536)
+                while (($read = $gz.Read($chunk,0,$chunk.Length)) -gt 0) {
+                    if ($buffer.Length + $read -gt 8412283) { throw "Unexpected DB-IP size" }
+                    $buffer.Write($chunk,0,$read)
+                }
                 $buffer.Position=0
                 if((Get-FileHash -InputStream $buffer).Hash -ne $expected){throw 'Unexpected DB-IP download'}
                 [IO.File]::WriteAllBytes($db,$buffer.ToArray())
@@ -39,6 +43,8 @@ try {
     Invoke-DotNetChecked build NetMeter.slnx -c Release --no-restore
     Invoke-DotNetChecked test Tests/Tests.csproj -c Release --no-build --no-restore
     Invoke-DotNetChecked publish NetMeter/NetMeter.csproj -c Release -r win-x64 --self-contained true --no-restore -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o $stage
+    $frameworks=(Get-Content (Join-Path $stage "NetMeter.runtimeconfig.json") -Raw | ConvertFrom-Json).runtimeOptions.includedFrameworks
+    if($frameworks.Count -ne 2 -or ($frameworks | Where-Object { [version]$_.version -lt [version]"10.0.16" })){throw "Unpatched runtime"}
     Copy-Item -LiteralPath 'licenses' -Destination $stage -Recurse
     Copy-Item -LiteralPath 'USER-GUIDE.txt',$db -Destination $stage
     [IO.Compression.ZipFile]::CreateFromDirectory($stage,$tmp,[IO.Compression.CompressionLevel]::Optimal,$false)

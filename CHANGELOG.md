@@ -2,6 +2,12 @@
 
 NetMeter helps you track a monthly allowance for traffic outside Russia. The ring in the system tray shows how much you’ve used. Hover over it to see the remaining allowance, or click it for a breakdown of uploads and downloads.
 
+## Updated v0.2 build
+
+- Fixed a tray icon crash at very low usage with a large monthly cap. Existing settings and usage history are preserved.
+- Updated the bundled .NET runtimes to 10.0.16 and added permission checks for startup at sign-in.
+- To upgrade, exit NetMeter, extract the full ZIP into a private folder such as `%LOCALAPPDATA%\Programs\NetMeter`, then run NetMeter.exe. If you moved the app, turn startup off, save, then enable it again from the new location.
+
 ## New in v0.2
 
 - **English and Russian interface.** Open Settings, choose a language, and save. The tray menu, usage panel, history, alerts, and diagnostics switch languages without a restart.

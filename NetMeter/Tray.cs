@@ -17,7 +17,8 @@ internal sealed class Tray:IDisposable
     [StructLayout(LayoutKind.Sequential)]struct Identifier{public int Size;public nint Window;public int Id;public Guid Guid;}
     [DllImport("shell32",CharSet=CharSet.Unicode)]static extern bool Shell_NotifyIconW(int op,ref Data data);
     [DllImport("shell32")]static extern int Shell_NotifyIconGetRect(ref Identifier id,out System.Drawing.Rectangle rect);
-    [DllImport("user32")]static extern bool DestroyIcon(nint icon);
+    [DllImport("user32",ExactSpelling=true)]static extern nint LoadIconW(nint instance,nint resource);
+    [DllImport("user32")]static extern bool GetCursorPos(out System.Drawing.Point position);
     [DllImport("user32",CharSet=CharSet.Unicode)]static extern int RegisterWindowMessage(string name);
     [DllImport("user32")]static extern bool SetForegroundWindow(nint hwnd);
     [DllImport("shcore")]static extern int GetDpiForMonitor(nint monitor,int type,out uint x,out uint y);
@@ -57,9 +58,9 @@ internal sealed class Tray:IDisposable
         Identifier id=new(){Size=Marshal.SizeOf<Identifier>(),Window=source.Handle,Id=1};
         // Native RECT contains right and bottom coordinates in its final fields.
         if(added && Shell_NotifyIconGetRect(ref id,out var r)==0)return new((r.X+r.Width)/2,(r.Y+r.Height)/2);
-        return Forms.Cursor.Position;
+        GetCursorPos(out var point);return point;
     }
-    static double Scale(System.Drawing.Point p)=>GetDpiForMonitor(MonitorFromPoint(p,2),0,out var dpi,out _)==0?dpi/96d:1;
+    static double Scale(System.Drawing.Point p)=>GetDpiForMonitor(MonitorFromPoint(p,2),0,out var dpi,out _)==0 && dpi>0?Math.Clamp(dpi/96d,1,8):1;
     nint Hook(nint hwnd,int message,nint w,nint l,ref bool handled){
         if(message==0x10){handled=true;Application.Current.Dispatcher.BeginInvoke(Application.Current.Shutdown);return 0;}
         if(message==taskbar){added=false;Update();}
@@ -87,30 +88,32 @@ internal sealed class Tray:IDisposable
         string key=$"{size}/{q.Color}/{Math.Min(100,(int)Math.Min(100,q.Percent))}/{q.Limit>0}/{session.Error!=""}";
         if(added && last==key && data.Tip==tip)return;
         data.Flags=1|4;data.Tip=tip;
+        bool owned=false;
         if(!added || key!=last){
-            using var bmp=Design.Ring.Render(size,q.Used,q.Limit);
-            if(session.Error!=""){
-                using var g=System.Drawing.Graphics.FromImage(bmp);
-                using var pen=new System.Drawing.Pen(System.Drawing.Color.Crimson,size*.15f);
-                g.DrawLine(pen,2,size-2,size-2,2);
-            }
-            data.Icon=bmp.GetHicon();data.Flags|=2;
+            data.Icon=TrayIcon.Create(size,q,session.Error!="");
+            owned=data.Icon!=0;
+            if(!owned)data.Icon=LoadIconW(0,32512);
+            data.Flags|=2;
         }
         try{added=Shell_NotifyIconW(added?1:0,ref data);last=key;}
-        finally{if(data.Icon!=0)DestroyIcon(data.Icon);data.Icon=0;}
+        finally{if(owned)TrayIcon.DestroyIcon(data.Icon);data.Icon=0;}
     }
     public void Dispose(){Shell_NotifyIconW(2,ref data);source.Dispose();}
     [STAThread]static void Main(string[] args){
         using var mutex=new Mutex(true,@"Local\NetMeter.User."+System.Security.Principal.WindowsIdentity.GetCurrent().User!.Value,out bool owner);
         if(!owner)return;
         Ui.Select(null);
+        string stage=T("Запуск","Startup");
         var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
         try{
+            stage=T("Инициализация счётчика","Meter initialization");
             using var session=new Session(args.Contains("--demo"));
+            stage=T("Значок в трее","Tray icon");
             using var tray=new Tray(session);
+            stage=T("Работа интерфейса","User interface");
             app.Run();
         }catch(Exception ex){
-            MessageBox.Show(T("Ошибка NetMeter. Проверьте доступ к папке данных.\n","NetMeter error. Check access to the data folder.\n")+ex.Message,"NetMeter",MessageBoxButton.OK,MessageBoxImage.Error);
+            MessageBox.Show($"{stage} · {ex.GetType().Name} (0x{ex.HResult:X8})\n{ex.Message}","NetMeter",MessageBoxButton.OK,MessageBoxImage.Error);
         }
     }
 }
